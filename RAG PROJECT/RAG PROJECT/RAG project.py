@@ -1,4 +1,8 @@
 # Databricks notebook source
+# /// script
+# [tool.databricks.environment]
+# environment_version = "6"
+# ///
 !pip install transformers openai torch torchvision
 !pip install pydf
 !pip install fitz
@@ -16,7 +20,14 @@ from langchain_text_splitters import RecursiveCharacterTextSplitter
 
 # COMMAND ----------
 
-!export OPENAI_API_KEY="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"
+import google.generativeai as genai
+
+genai.configure(
+    api_key=dbutils.secrets.get(
+        scope="thesis-explorer",
+        key="gemini-api-key",
+    )
+)
 
 # COMMAND ----------
 
@@ -210,3 +221,31 @@ plt.show()
 
 # COMMAND ----------
 
+[scope.name for scope in dbutils.secrets.listScopes()]
+[key.key for key in dbutils.secrets.list("thesis-explorer")]
+
+# COMMAND ----------
+
+from getpass import getpass
+from databricks.sdk import WorkspaceClient
+
+workspace = WorkspaceClient()
+
+workspace.secrets.put_secret(
+    scope="thesis-explorer",
+    key="gemini-api-key",
+    string_value="AIzaSyCbN3MW-2eKrpbUASrOZRjx3HxFX2kFLmQ",
+)
+
+# COMMAND ----------
+
+from getpass import getpass
+from databricks.sdk import WorkspaceClient
+
+workspace = WorkspaceClient()
+
+workspace.secrets.put_secret(
+    scope="thesis-explorer",
+    key="openai-api-key",
+    string_value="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",
+)

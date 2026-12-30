@@ -1,4 +1,8 @@
 # Databricks notebook source
+# /// script
+# [tool.databricks.environment]
+# environment_version = "6"
+# ///
 !pip install sentence_transformers 
 !pip install orjson 
 !pip install -q chromadb
@@ -138,8 +142,14 @@ Answer:
 
 # COMMAND ----------
 
-os.environ["GOOGLE_API_KEY"] = "AIzaSyCbN3MW-2eKrpbUASrOZRjx3HxFX2kFLmQ"
-genai.configure(api_key=os.environ["GOOGLE_API_KEY"])
+import google.generativeai as genai
+
+genai.configure(
+    api_key=dbutils.secrets.get(
+        scope="thesis-explorer",
+        key="gemini-api-key",
+    )
+)
 
 def generate_answer(prompt, model="gemini-2.5-flash"):
     llm = genai.GenerativeModel(model)
@@ -147,7 +157,7 @@ def generate_answer(prompt, model="gemini-2.5-flash"):
     response = llm.generate_content({
         "parts": [
             {"text": "You are a helpful research assistant answering questions about a thesis."},
-            {"text": prompt}
+            {"text": prompt},
         ]
     })
 
